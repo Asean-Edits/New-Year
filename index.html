@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy New Year 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel for stylish celebratory serif, Inter for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for crisp control bar buttons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #0f1b38 0%, #070b19 55%, #020308 100%);
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+            user-select: none;
+        }
+
+        #fireworks-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            cursor: crosshair;
+        }
+
+        .font-display {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Subtle glassmorphism card */
+        .glass-card {
+            background: rgba(10, 16, 36, 0.38);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 110, 0.22);
+            box-shadow:
+                0 18px 44px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 0 36px rgba(245, 197, 66, 0.08);
+        }
+
+        /* Gold & neon gradient shimmer for 2027 */
+        .year-text {
+            background: linear-gradient(120deg, #fff6d6 0%, #f7d060 25%, #ff6ec7 50%, #5eead4 75%, #fff6d6 100%);
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 7s linear infinite;
+            filter: drop-shadow(0 0 22px rgba(247, 208, 96, 0.45));
+        }
+
+        .greeting-glow {
+            text-shadow: 0 0 18px rgba(255, 232, 163, 0.35);
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: 250% center;
+            }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        /* Control bar glass styling */
+        .control-bar {
+            background: rgba(8, 12, 28, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+        }
+
+        .ctrl-btn {
+            transition: all 0.2s ease;
+        }
+
+        .ctrl-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .ctrl-btn:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        .ctrl-btn.active {
+            background: rgba(247, 208, 96, 0.18);
+            border-color: rgba(247, 208, 96, 0.5);
+            color: #fde68a;
+            box-shadow: 0 0 14px rgba(247, 208, 96, 0.2);
+        }
+
+        .finale-btn {
+            background: linear-gradient(135deg, rgba(247, 208, 96, 0.85), rgba(236, 72, 153, 0.85));
+            color: #090d1e;
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.35);
+        }
+
+        .finale-btn:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 0 28px rgba(247, 208, 96, 0.55);
+            transform: translateY(-1px);
+        }
+
+        /* Telemetry pill in top corner */
+        .telemetry-pill {
+            background: rgba(8, 12, 28, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center min-h-screen overflow-hidden">
+
+    <!-- Full-screen Interactive Fireworks Canvas -->
+    <canvas id="fireworks-canvas" aria-label="Interactive fireworks night sky"></canvas>
+
+    <!-- Subtle Live Hardware Telemetry & Keyboard Hint Pill (Top Bar for 14-inch Laptop) -->
+    <header class="fixed top-3 sm:top-4 inset-x-3 sm:inset-x-5 z-20 pointer-events-none flex items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-300/85">
+        <div class="telemetry-pill pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-2.5 shadow-lg">
+            <span class="inline-flex items-center gap-1.5 font-medium text-emerald-300">
+                <span id="fps-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="fps-counter">60</span> FPS
+            </span>
+            <span class="text-white/20">|</span>
+            <span>Particles: <strong id="particle-counter" class="text-amber-200 font-semibold">0</strong></span>
+            <span class="hidden md:inline text-white/20">|</span>
+            <span class="hidden md:inline text-slate-400">Vostro 3420 iGPU &bull; 16GB RAM Pool</span>
+        </div>
+
+        <div class="telemetry-pill hidden sm:flex items-center gap-2 rounded-full px-3 py-1.5 text-slate-300/80 shadow-lg">
+            <span>Shortcuts:</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-amber-200 font-mono text-[10px]">Space</kbd><span>Finale</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-amber-200 font-mono text-[10px]">A</kbd><span>Auto</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-amber-200 font-mono text-[10px]">Q</kbd><span>Quality</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-amber-200 font-mono text-[10px]">M</kbd><span>Mute</span>
+        </div>
+    </header>
+
+    <!-- Centerpiece Greeting (Tuned for 14-inch 1366x768 & 1920x1080 viewports) -->
+    <main class="relative z-10 pointer-events-none px-4 sm:px-6 w-full max-w-2xl flex flex-col items-center text-center my-auto">
+        <div class="glass-card rounded-3xl px-5 py-6 sm:px-10 sm:py-8 lg:px-12 lg:py-10 w-full animate-float">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-amber-200/20 text-amber-200/90 text-[11px] sm:text-xs tracking-[0.22em] uppercase mb-3 sm:mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
+                Welcome to the New Year
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-wide text-amber-50 greeting-glow leading-tight">
+                Happy New Year
+            </h1>
+
+            <div class="font-display year-text text-6xl sm:text-7xl lg:text-9xl font-black tracking-wider mt-1 leading-none">
+                2027
+            </div>
+
+            <p class="mt-3.5 sm:mt-4 text-xs sm:text-sm lg:text-base text-slate-200/85 font-light max-w-md mx-auto leading-relaxed">
+                Wishing you a radiant year filled with bold dreams, joyful moments, and endless possibilities.
+            </p>
+
+            <p class="mt-3 text-[10px] sm:text-xs text-amber-200/65 tracking-widest uppercase">
+                Click or tap anywhere in the sky to launch a firework
+            </p>
+        </div>
+    </main>
+
+    <!-- Floating Bottom Control Bar -->
+    <nav aria-label="Fireworks controls" class="fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-fit">
+        <div class="control-bar rounded-2xl p-1.5 sm:p-2 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
+            <!-- Toggle Auto Fireworks -->
+            <button id="btn-auto" type="button" class="ctrl-btn active flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl border border-white/10 text-xs sm:text-sm font-medium text-slate-200 whitespace-nowrap" title="Toggle automatic ambient fireworks (Shortcut: A)">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Auto: <strong id="auto-status">On</strong></span>
+            </button>
+
+            <!-- Grand Finale Button -->
+            <button id="btn-finale" type="button" class="finale-btn flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all" title="Launch a grand finale burst (Shortcut: Space)">
+                <i data-lucide="flame" class="w-4 h-4"></i>
+                <span>Grand Finale</span>
+            </button>
+
+            <!-- Graphics Quality / Eco Mode Selector (Vostro 3420 iGPU & 16GB RAM tuned) -->
+            <button id="btn-quality" type="button" class="ctrl-btn active flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl border border-white/10 text-xs sm:text-sm font-medium text-slate-200 whitespace-nowrap" title="Cycle Graphics Mode: High (16GB RAM) / Balanced / Battery Saver (Shortcut: Q)">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+                <span>Mode: <strong id="quality-label">High (16GB)</strong></span>
+            </button>
+
+            <!-- Toggle Stars & Confetti -->
+            <button id="btn-stars" type="button" class="ctrl-btn active flex items-center gap-1.5 px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl border border-white/10 text-xs sm:text-sm font-medium text-slate-200 whitespace-nowrap" title="Toggle twinkling stars and confetti">
+                <i data-lucide="star" class="w-4 h-4"></i>
+                <span class="hidden md:inline">Stars</span>
+            </button>
+
+            <!-- Toggle Sound Effects (Muted by default) -->
+            <button id="btn-sound" type="button" class="ctrl-btn flex items-center gap-1.5 px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl border border-white/10 text-xs sm:text-sm font-medium text-slate-300 whitespace-nowrap" title="Toggle firework sound effects (Shortcut: M)">
+                <i id="sound-icon" data-lucide="volume-x" class="w-4 h-4"></i>
+                <span class="hidden md:inline" id="sound-label">Sound Off</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        (() => {
+            const canvas = document.getElementById('fireworks-canvas');
+            // Vostro 3420 Intel UHD / Iris Xe Optimization:
+            // alpha: false skips backdrop blending per frame; desynchronized reduces compositor latency
+            const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
+
+            // Control & Telemetry elements
+            const btnAuto = document.getElementById('btn-auto');
+            const autoStatus = document.getElementById('auto-status');
+            const btnFinale = document.getElementById('btn-finale');
+            const btnQuality = document.getElementById('btn-quality');
+            const qualityLabel = document.getElementById('quality-label');
+            const btnStars = document.getElementById('btn-stars');
+            const btnSound = document.getElementById('btn-sound');
+            const soundLabel = document.getElementById('sound-label');
+            const fpsCounter = document.getElementById('fps-counter');
+            const fpsDot = document.getElementById('fps-dot');
+            const particleCounter = document.getElementById('particle-counter');
+
+            // Quality presets tailored for Dell Vostro 3420 (16GB RAM + Intel iGPU)
+            const QUALITY_MODES = [
+                {
+                    id: 'high',
+                    label: 'High (16GB)',
+                    maxParticles: 2500,
+                    maxRockets: 28,
+                    dprCap: 1.5,
+                    trailLength: 5,
+                    particleMultiplier: 1.0,
+                    finaleBursts: 12
+                },
+                {
+                    id: 'balanced',
+                    label: 'Balanced',
+                    maxParticles: 1400,
+                    maxRockets: 18,
+                    dprCap: 1.25,
+                    trailLength: 4,
+                    particleMultiplier: 0.72,
+                    finaleBursts: 8
+                },
+                {
+                    id: 'battery',
+                    label: 'Battery',
+                    maxParticles: 700,
+                    maxRockets: 10,
+                    dprCap: 1.0,
+                    trailLength: 2,
+                    particleMultiplier: 0.48,
+                    finaleBursts: 5
+                }
+            ];
+
+            // State
+            let qualityIndex = 0; // Default to High (16GB)
+            let currentQuality = QUALITY_MODES[qualityIndex];
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let autoFireworks = true;
+            let showStarsAndConfetti = true;
+            let soundEnabled = false;
+            let isPageVisible = true;
+            let audioCtx = null;
+
+            // Adaptive Frame-Rate Governor state
+            let dynamicTrailScale = 1;
+            let slowFrameStreak = 0;
+            let frameCount = 0;
+            let lastFpsUpdate = performance.now();
+            let lastFrameTime = performance.now();
+
+            // Vibrant celebratory palettes (Gold, Cyan, Magenta, White)
+            const palettes = [
+                ['#ffd700', '#ffe88a', '#fff8dc', '#f59e0b'], // Classic Gold
+                ['#00f5ff', '#7df9ff', '#ffffff', '#38bdf8'], // Electric Cyan
+                ['#ff3ea5', '#ff99d6', '#ffd700', '#ffffff'], // Neon Magenta & Gold
+                ['#ffffff', '#e0f2fe', '#fde68a', '#c084fc'], // Diamond & Amethyst
+                ['#ff6ec7', '#00f5ff', '#ffd700', '#ffffff']  // Festival Mix
+            ];
+
+            // Pre-cached Glow Sprite Atlas in RAM (Eliminates expensive per-frame ctx.shadowBlur on Intel iGPU)
+            const spriteCache = new Map();
+            const SPRITE_SIZE = 48;
+            const SPRITE_HALF = SPRITE_SIZE / 2;
+
+            function buildGlowSprites() {
+                const uniqueColors = new Set(['#ffffff']);
+                palettes.forEach(p => p.forEach(c => uniqueColors.add(c)));
+
+                uniqueColors.forEach(color => {
+                    const offscreen = document.createElement('canvas');
+                    offscreen.width = SPRITE_SIZE;
+                    offscreen.height = SPRITE_SIZE;
+                    const octx = offscreen.getContext('2d');
+
+                    const grad = octx.createRadialGradient(
+                        SPRITE_HALF, SPRITE_HALF, 0,
+                        SPRITE_HALF, SPRITE_HALF, SPRITE_HALF
+                    );
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(0.22, color);
+                    grad.addColorStop(0.55, hexToRgba(color, 0.32));
+                    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                    octx.fillStyle = grad;
+                    octx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+                    spriteCache.set(color, offscreen);
+                });
+            }
+
+            function hexToRgba(hex, alpha) {
+                const clean = hex.replace('#', '');
+                const bigint = parseInt(clean, 16);
+                const r = (bigint >> 16) & 255;
+                const g = (bigint >> 8) & 255;
+                const b = bigint & 255;
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+
+            // Pre-allocated Zero-GC Object Pools (Leveraging 16GB RAM to avoid GC micro-stutters)
+            const MAX_ROCKET_POOL = 40;
+            const MAX_PARTICLE_POOL = 2600;
+            const MAX_FLASH_POOL = 45;
+
+            const rocketPool = Array.from({ length: MAX_ROCKET_POOL }, () => ({
+                active: false,
+                x: 0, y: 0, targetX: 0, targetY: 0,
+                vx: 0, vy: 0,
+                palette: palettes[0],
+                color: '#ffd700',
+                shape: 'burst',
+                trailX: new Float32Array(10),
+                trailY: new Float32Array(10),
+                trailLen: 0
+            }));
+
+            const particlePool = Array.from({ length: MAX_PARTICLE_POOL }, () => ({
+                active: false,
+                x: 0, y: 0, vx: 0, vy: 0,
+                color: '#ffd700',
+                sprite: null,
+                alpha: 0,
+                decay: 0.01,
+                friction: 0.968,
+                gravity: 0.065,
+                size: 2,
+                flicker: false,
+                trailX: new Float32Array(6),
+                trailY: new Float32Array(6),
+                trailLen: 0
+            }));
+
+            const flashPool = Array.from({ length: MAX_FLASH_POOL }, () => ({
+                active: false,
+                x: 0, y: 0,
+                radius: 8,
+                alpha: 0
+            }));
+
+            const stars = [];
+            const confetti = [];
+            let activeParticleCount = 0;
+
+            function acquireRocket() {
+                let activeCount = 0;
+                for (let i = 0; i < MAX_ROCKET_POOL; i++) {
+                    if (rocketPool[i].active) activeCount++;
+                }
+                if (activeCount >= currentQuality.maxRockets) return null;
+
+                for (let i = 0; i < MAX_ROCKET_POOL; i++) {
+                    if (!rocketPool[i].active) {
+                        rocketPool[i].active = true;
+                        rocketPool[i].trailLen = 0;
+                        return rocketPool[i];
+                    }
+                }
+                return null;
+            }
+
+            function acquireParticle() {
+                if (activeParticleCount >= currentQuality.maxParticles) return null;
+                for (let i = 0; i < MAX_PARTICLE_POOL; i++) {
+                    if (!particlePool[i].active) {
+                        particlePool[i].active = true;
+                        particlePool[i].trailLen = 0;
+                        activeParticleCount++;
+                        return particlePool[i];
+                    }
+                }
+                return null;
+            }
+
+            function acquireFlash() {
+                for (let i = 0; i < MAX_FLASH_POOL; i++) {
+                    if (!flashPool[i].active) {
+                        flashPool[i].active = true;
+                        return flashPool[i];
+                    }
+                }
+                return null;
+            }
+
+            // Resize handler with Vostro 3420 intelligent DPR scaling (supports 125%/150% Windows scaling cleanly)
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, currentQuality.dprCap);
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                // Clear solid dark sky backdrop immediately (required for alpha: false canvas)
+                ctx.fillStyle = '#040712';
+                ctx.fillRect(0, 0, width, height);
+
+                initAmbient();
+            }
+
+            // Initialize twinkling background stars & subtle falling confetti
+            function initAmbient() {
+                stars.length = 0;
+                const starCount = Math.min(130, Math.floor((width * height) / 9500));
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height * 0.85,
+                        r: Math.random() * 1.5 + 0.35,
+                        alpha: Math.random() * 0.8 + 0.2,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                confetti.length = 0;
+                const confettiColors = ['#f7d060', '#ff6ec7', '#5eead4', '#ffffff'];
+                const confettiCount = Math.min(36, Math.floor(width / 36));
+                for (let i = 0; i < confettiCount; i++) {
+                    confetti.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        w: Math.random() * 4 + 3,
+                        h: Math.random() * 6 + 4,
+                        vx: (Math.random() - 0.5) * 0.4,
+                        vy: Math.random() * 0.65 + 0.35,
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 0.06,
+                        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                        alpha: Math.random() * 0.45 + 0.2
+                    });
+                }
+            }
+
+            // Synthesized Web Audio API firework sounds (zero external assets)
+            function ensureAudio() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        audioCtx = new AudioContext();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playLaunchSound() {
+                if (!soundEnabled || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(180 + Math.random() * 60, now);
+                osc.frequency.exponentialRampToValueAtTime(620 + Math.random() * 140, now + 0.18);
+                gain.gain.setValueAtTime(0.03, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.24);
+            }
+
+            function playExplosionSound(isBig = false) {
+                if (!soundEnabled || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const duration = isBig ? 0.65 : 0.42;
+                const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, isBig ? 2.1 : 2.6);
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(isBig ? 950 : 1200, now);
+                filter.frequency.exponentialRampToValueAtTime(140, now + duration);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(isBig ? 0.16 : 0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start(now);
+            }
+
+            function explodeRocket(r) {
+                playExplosionSound(r.shape === 'double');
+                const baseCount = r.shape === 'ring' ? 56 : (r.shape === 'double' ? 96 : 76);
+                const count = Math.max(24, Math.floor(baseCount * currentQuality.particleMultiplier));
+
+                for (let i = 0; i < count; i++) {
+                    const p = acquireParticle();
+                    if (!p) break;
+
+                    let angle, speed;
+                    if (r.shape === 'ring') {
+                        angle = (Math.PI * 2 * i) / count;
+                        speed = 3.8 + Math.random() * 0.45;
+                    } else if (r.shape === 'double') {
+                        angle = Math.random() * Math.PI * 2;
+                        speed = i % 2 === 0 ? 4.6 + Math.random() * 1.4 : 2.1 + Math.random() * 0.9;
+                    } else {
+                        angle = Math.random() * Math.PI * 2;
+                        speed = Math.pow(Math.random(), 0.55) * 5.6 + 0.6;
+                    }
+
+                    const color = r.palette[Math.floor(Math.random() * r.palette.length)];
+                    p.x = r.x;
+                    p.y = r.y;
+                    p.vx = Math.cos(angle) * speed;
+                    p.vy = Math.sin(angle) * speed;
+                    p.color = color;
+                    p.sprite = spriteCache.get(color) || spriteCache.get('#ffffff');
+                    p.alpha = 1;
+                    p.decay = Math.random() * 0.012 + 0.0085;
+                    p.friction = 0.968;
+                    p.gravity = 0.065;
+                    p.size = Math.random() * 2.1 + 1.3;
+                    p.flicker = Math.random() < 0.35;
+                }
+
+                const f = acquireFlash();
+                if (f) {
+                    f.x = r.x;
+                    f.y = r.y;
+                    f.radius = 8;
+                    f.alpha = 0.65;
+                }
+            }
+
+            function launchFirework(targetX, targetY) {
+                const r = acquireRocket();
+                if (!r) return;
+
+                const startX = width * (0.2 + Math.random() * 0.6);
+                const startY = height;
+                const tx = targetX ?? (width * (0.12 + Math.random() * 0.76));
+                const ty = targetY ?? (height * (0.12 + Math.random() * 0.42));
+
+                const angle = Math.atan2(ty - startY, tx - startX);
+                const speed = 9 + Math.random() * 3.5;
+
+                r.x = startX;
+                r.y = startY;
+                r.targetX = tx;
+                r.targetY = ty;
+                r.vx = Math.cos(angle) * speed;
+                r.vy = Math.sin(angle) * speed;
+                r.palette = palettes[Math.floor(Math.random() * palettes.length)];
+                r.color = r.palette[0];
+                r.shape = Math.random() < 0.25 ? 'ring' : (Math.random() < 0.35 ? 'double' : 'burst');
+
+                playLaunchSound();
+            }
+
+            function triggerGrandFinale() {
+                const bursts = currentQuality.finaleBursts;
+                for (let i = 0; i < bursts; i++) {
+                    setTimeout(() => {
+                        if (!isPageVisible) return;
+                        const tx = width * (0.1 + Math.random() * 0.8);
+                        const ty = height * (0.1 + Math.random() * 0.45);
+                        launchFirework(tx, ty);
+                    }, i * 150);
+                }
+            }
+
+            // Main hardware-accelerated render loop
+            let lastAutoLaunch = 0;
+            function animate(timestamp) {
+                requestAnimationFrame(animate);
+
+                // Pause simulation when laptop tab is hidden/minimized to keep CPU/fans quiet
+                if (!isPageVisible) {
+                    lastFrameTime = timestamp;
+                    lastFpsUpdate = timestamp;
+                    return;
+                }
+
+                // Adaptive Frame-Rate Governor for Intel UHD / Iris Xe iGPU
+                const frameDelta = timestamp - lastFrameTime;
+                lastFrameTime = timestamp;
+                if (frameDelta > 20 && frameDelta < 200) {
+                    slowFrameStreak++;
+                    if (slowFrameStreak > 8 && dynamicTrailScale > 0) {
+                        dynamicTrailScale = 0; // Temporarily trim spark trail lines under heavy load
+                    }
+                } else {
+                    slowFrameStreak = Math.max(0, slowFrameStreak - 1);
+                    if (slowFrameStreak === 0) {
+                        dynamicTrailScale = 1;
+                    }
+                }
+
+                // Update live FPS & particle telemetry twice per second
+                frameCount++;
+                if (timestamp - lastFpsUpdate >= 500) {
+                    const fps = Math.min(60, Math.round((frameCount * 1000) / (timestamp - lastFpsUpdate)));
+                    fpsCounter.textContent = fps;
+                    particleCounter.textContent = activeParticleCount;
+
+                    if (fps >= 52) {
+                        fpsDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                    } else if (fps >= 38) {
+                        fpsDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                    } else {
+                        fpsDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse';
+                    }
+
+                    frameCount = 0;
+                    lastFpsUpdate = timestamp;
+                }
+
+                // Fade canvas with deep night-sky tint (opaque fill works cleanly with alpha: false)
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = 'rgba(4, 7, 18, 0.24)';
+                ctx.fillRect(0, 0, width, height);
+
+                // Twinkling stars & subtle confetti
+                if (showStarsAndConfetti) {
+                    for (let i = 0; i < stars.length; i++) {
+                        const s = stars[i];
+                        const twinkle = 0.55 + 0.45 * Math.sin(timestamp * 0.002 + s.phase);
+                        ctx.fillStyle = `rgba(255, 250, 235, ${s.alpha * twinkle})`;
+                        ctx.fillRect(s.x, s.y, s.r * 1.4, s.r * 1.4);
+                    }
+
+                    for (let i = 0; i < confetti.length; i++) {
+                        const c = confetti[i];
+                        c.x += c.vx;
+                        c.y += c.vy;
+                        c.rot += c.vRot;
+                        if (c.y > height + 10) {
+                            c.y = -10;
+                            c.x = Math.random() * width;
+                        }
+                        ctx.save();
+                        ctx.translate(c.x, c.y);
+                        ctx.rotate(c.rot);
+                        ctx.globalAlpha = c.alpha;
+                        ctx.fillStyle = c.color;
+                        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                        ctx.restore();
+                    }
+                }
+
+                // Additive blending + pre-cached RAM sprite blits (zero shadowBlur overhead)
+                ctx.globalCompositeOperation = 'lighter';
+                const maxTrail = Math.floor(currentQuality.trailLength * dynamicTrailScale);
+
+                // Update & draw active rockets
+                for (let i = 0; i < MAX_ROCKET_POOL; i++) {
+                    const r = rocketPool[i];
+                    if (!r.active) continue;
+
+                    if (r.trailLen < 8) {
+                        r.trailX[r.trailLen] = r.x;
+                        r.trailY[r.trailLen] = r.y;
+                        r.trailLen++;
+                    } else {
+                        for (let t = 0; t < 7; t++) {
+                            r.trailX[t] = r.trailX[t + 1];
+                            r.trailY[t] = r.trailY[t + 1];
+                        }
+                        r.trailX[7] = r.x;
+                        r.trailY[7] = r.y;
+                    }
+
+                    r.x += r.vx;
+                    r.y += r.vy;
+                    r.vy += 0.055;
+
+                    // Draw rocket trail
+                    for (let t = 0; t < r.trailLen; t++) {
+                        const alpha = ((t + 1) / r.trailLen) * 0.6;
+                        ctx.fillStyle = `rgba(255, 232, 163, ${alpha})`;
+                        ctx.fillRect(r.trailX[t] - 1, r.trailY[t] - 1, 2.2, 2.2);
+                    }
+
+                    // Draw glowing rocket head via sprite blit
+                    const headSprite = spriteCache.get(r.color) || spriteCache.get('#ffffff');
+                    ctx.globalAlpha = 0.95;
+                    ctx.drawImage(headSprite, r.x - 10, r.y - 10, 20, 20);
+
+                    const dist = Math.hypot(r.targetX - r.x, r.targetY - r.y);
+                    if (dist < 18 || r.vy >= -0.5) {
+                        explodeRocket(r);
+                        r.active = false;
+                    }
+                }
+
+                // Update & draw active spark particles
+                for (let i = 0; i < MAX_PARTICLE_POOL; i++) {
+                    const p = particlePool[i];
+                    if (!p.active) continue;
+
+                    if (maxTrail > 1) {
+                        if (p.trailLen < maxTrail) {
+                            p.trailX[p.trailLen] = p.x;
+                            p.trailY[p.trailLen] = p.y;
+                            p.trailLen++;
+                        } else {
+                            for (let t = 0; t < maxTrail - 1; t++) {
+                                p.trailX[t] = p.trailX[t + 1];
+                                p.trailY[t] = p.trailY[t + 1];
+                            }
+                            p.trailX[maxTrail - 1] = p.x;
+                            p.trailY[maxTrail - 1] = p.y;
+                        }
+                    }
+
+                    p.vx *= p.friction;
+                    p.vy *= p.friction;
+                    p.vy += p.gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0 || p.y > height + 20) {
+                        p.active = false;
+                        activeParticleCount--;
+                        continue;
+                    }
+
+                    const drawAlpha = p.flicker ? p.alpha * (0.65 + Math.random() * 0.35) : p.alpha;
+
+                    if (maxTrail > 1 && p.trailLen > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.trailX[0], p.trailY[0]);
+                        for (let t = 1; t < p.trailLen; t++) {
+                            ctx.lineTo(p.trailX[t], p.trailY[t]);
+                        }
+                        ctx.strokeStyle = p.color;
+                        ctx.globalAlpha = drawAlpha * 0.42;
+                        ctx.lineWidth = p.size * 0.75;
+                        ctx.stroke();
+                    }
+
+                    // Fast hardware-accelerated sprite drawImage instead of shadowBlur
+                    const drawSize = p.size * 6.5;
+                    const halfDraw = drawSize * 0.5;
+                    ctx.globalAlpha = drawAlpha;
+                    ctx.drawImage(p.sprite, p.x - halfDraw, p.y - halfDraw, drawSize, drawSize);
+                }
+
+                // Draw brief core explosion flashes
+                for (let i = 0; i < MAX_FLASH_POOL; i++) {
+                    const f = flashPool[i];
+                    if (!f.active) continue;
+
+                    f.radius += 6.5;
+                    f.alpha -= 0.055;
+                    if (f.alpha <= 0) {
+                        f.active = false;
+                        continue;
+                    }
+
+                    ctx.globalAlpha = f.alpha * 0.55;
+                    const flashSprite = spriteCache.get('#ffd700');
+                    const d = f.radius * 2.2;
+                    ctx.drawImage(flashSprite, f.x - d * 0.5, f.y - d * 0.5, d, d);
+                }
+
+                ctx.globalAlpha = 1;
+                ctx.globalCompositeOperation = 'source-over';
+
+                // Ambient automatic fireworks
+                if (autoFireworks && timestamp - lastAutoLaunch > 950 + Math.random() * 850) {
+                    launchFirework();
+                    if (Math.random() < 0.28 && currentQuality.id !== 'battery') {
+                        setTimeout(() => {
+                            if (isPageVisible) launchFirework();
+                        }, 220);
+                    }
+                    lastAutoLaunch = timestamp;
+                }
+            }
+
+            // Toggle Quality Mode helper
+            function cycleQualityMode() {
+                qualityIndex = (qualityIndex + 1) % QUALITY_MODES.length;
+                currentQuality = QUALITY_MODES[qualityIndex];
+                qualityLabel.textContent = currentQuality.label;
+                btnQuality.classList.toggle('active', currentQuality.id !== 'battery');
+                resize();
+            }
+
+            // Interactive click / tap to launch
+            function handlePointer(e) {
+                if (soundEnabled) ensureAudio();
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                launchFirework(x, y);
+            }
+
+            canvas.addEventListener('pointerdown', handlePointer);
+
+            // Control bar handlers
+            btnAuto.addEventListener('click', () => {
+                autoFireworks = !autoFireworks;
+                autoStatus.textContent = autoFireworks ? 'On' : 'Off';
+                btnAuto.classList.toggle('active', autoFireworks);
+            });
+
+            btnFinale.addEventListener('click', () => {
+                if (soundEnabled) ensureAudio();
+                triggerGrandFinale();
+            });
+
+            btnQuality.addEventListener('click', cycleQualityMode);
+
+            btnStars.addEventListener('click', () => {
+                showStarsAndConfetti = !showStarsAndConfetti;
+                btnStars.classList.toggle('active', showStarsAndConfetti);
+            });
+
+            btnSound.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                if (soundEnabled) ensureAudio();
+                btnSound.classList.toggle('active', soundEnabled);
+                soundLabel.textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+
+                const iconEl = btnSound.querySelector('svg, i');
+                if (iconEl) {
+                    iconEl.outerHTML = `<i id="sound-icon" data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+                    lucide.createIcons();
+                }
+            });
+
+            // Laptop Keyboard Shortcuts (Space, A, Q, M)
+            window.addEventListener('keydown', (e) => {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (soundEnabled) ensureAudio();
+                    triggerGrandFinale();
+                } else if (e.key === 'a' || e.key === 'A') {
+                    btnAuto.click();
+                } else if (e.key === 'q' || e.key === 'Q') {
+                    cycleQualityMode();
+                } else if (e.key === 'm' || e.key === 'M') {
+                    btnSound.click();
+                }
+            });
+
+            // Pause loop when tab is hidden to save battery & reduce Vostro fan spin
+            document.addEventListener('visibilitychange', () => {
+                isPageVisible = !document.hidden;
+                if (isPageVisible) {
+                    lastFrameTime = performance.now();
+                    lastFpsUpdate = performance.now();
+                }
+            });
+
+            // Boot
+            window.addEventListener('resize', resize);
+            window.addEventListener('load', () => {
+                buildGlowSprites();
+                resize();
+                // Opening celebratory volley
+                setTimeout(() => launchFirework(width * 0.25, height * 0.28), 200);
+                setTimeout(() => launchFirework(width * 0.75, height * 0.25), 450);
+                setTimeout(() => launchFirework(width * 0.5, height * 0.2), 750);
+                requestAnimationFrame(animate);
+            });
+        })();
+    </script>
+</body>
+</html>
